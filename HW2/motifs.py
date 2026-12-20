@@ -1,3 +1,4 @@
+from math import isclose
 
 def score(motifs: list[str]) -> int:
     """Return the total number of mismatches from the consensus."""
@@ -31,3 +32,39 @@ def profile_with_pseudocounts(
             profile[base].append(probability)
 
     return profile
+
+
+
+def profile_probability(
+    pattern: str,
+    profile: dict[str, list[float]],
+) -> float:
+    """Return Pr(pattern | profile)."""
+    probability = 1.0
+
+    for i, base in enumerate(pattern):
+        probability *= profile[base][i]
+
+    return probability
+
+
+def profile_most_probable_kmer(
+    text: str,
+    k: int,
+    profile: dict[str, list[float]],
+) -> str:
+    """Return the first profile-most probable k-mer in text."""
+    best_kmer = text[:k]
+    best_probability = profile_probability(best_kmer, profile)
+
+    for i in range(1, len(text) - k + 1):
+        kmer = text[i:i + k]
+        probability = profile_probability(kmer, profile)
+
+        if probability > best_probability and not isclose(
+            probability, best_probability, rel_tol=1e-14
+        ):
+            best_kmer = kmer
+            best_probability = probability
+
+    return best_kmer
