@@ -68,3 +68,24 @@ def profile_most_probable_kmer(
             best_probability = probability
 
     return best_kmer
+
+
+
+def greedy_motif_search(
+    dna: list[str],
+    k: int,
+) -> list[str]:
+    """Return motifs found by greedy search with pseudocounts."""
+    best_motifs = [text[:k] for text in dna]
+
+    for i in range(len(dna[0]) - k + 1):
+        motifs = [dna[0][i:i + k]]
+
+        for text in dna[1:]:
+            profile = profile_with_pseudocounts(motifs)
+            motifs.append(profile_most_probable_kmer(text, k, profile))
+
+        if score(motifs) < score(best_motifs):
+            best_motifs = motifs
+
+    return best_motifs
